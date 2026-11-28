@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<link rel="icon" href="data:,">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEX V5 // Pre-Match Checklist</title>
+  <style>
+    :root {
+      --bg-body: #0b0d12;
+      --bg-panel: #131720;
+      --bg-card: #181d29;
+      --bg-card-hover: #1e2433;
+      --border-subtle: #283044;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-glow: rgba(225, 29, 72, 0.28);
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --ready-green: #10b981;
+      --ready-glow: rgba(16, 185, 129, 0.25);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+    }
+
+    body.alliance-blue {
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.28);
+      --accent-soft: rgba(37, 99, 235, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      background-image:
+        radial-gradient(circle at 15% 0%, var(--accent-soft), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      padding-bottom: 3rem;
+      transition: background 0.3s ease;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    /* Header & Telemetry Bar */
+    .pit-header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .match-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .meta-field {
+      display: flex;
+      align-items: center;
+      background: var(--bg-body);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      gap: 0.5rem;
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .team-fixed-display {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-input {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      width: 78px;
+      outline: none;
+    }
+
+    .alliance-toggle {
+      display: flex;
+      background: var(--bg-body);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .alliance-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .alliance-btn.active-red {
+      background: #e11d48;
+      color: #fff;
+    }
+
+    .alliance-btn.active-blue {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .status-pill {
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .status-pill.ready {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 16px var(--ready-glow);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-body);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #f97316);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+    }
+
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #3b4763;
+    }
+
+    .btn.active-filter {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Grid & Category Cards */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .category-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: border-color 0.25s;
+    }
+
+    .category-card.cat-complete {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .cat-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cat-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .cat-counter {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-body);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cat-complete .cat-counter {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .items-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.7rem 0.85rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s ease;
+    }
+
+    .check-item:hover {
+      background: var(--bg-card-hover);
+      border-color: #3a4661;
+    }
+
+    .check-item.checked {
+      background: rgba(16, 185, 129, 0.06);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .check-item.hidden-by-filter {
+      display: none;
+    }
+
+    .custom-checkbox {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 6px;
+      border: 2px solid #4b5563;
+      background: var(--bg-body);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      transition: all 0.2s;
+    }
+
+    .check-item.checked .custom-checkbox {
+      background: var(--ready-green);
+      border-color: var(--ready-green);
+    }
+
+    .custom-checkbox svg {
+      width: 14px;
+      height: 14px;
+      stroke: #052e16;
+      stroke-width: 3.2;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.18s ease;
+    }
+
+    .check-item.checked .custom-checkbox svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .item-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+
+    .check-item.checked .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 600px) {
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+      .pit-header {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TELEMETRY HEADER -->
+    <header class="pit-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-badge">VEX V5</span>
+          <div>
+            <h1>Pre-Match Checklist</h1>
+            <p>PIT TELEMETRY // READY CHECK</p>
+          </div>
+        </div>
+
+        <div class="match-meta">
+          <!-- EQUIPO FIJO (SE EDITA EN EL SCRIPT) -->
+          <div class="meta-field">
+            <span class="meta-label">EQUIPO</span>
+            <span id="fixed-team-display" class="team-fixed-display"></span>
+          </div>
+
+          <div class="meta-field">
+            <span class="meta-label">MATCH</span>
+            <input id="match-number" class="meta-input" type="text" placeholder="Q-12" />
+          </div>
+
+          <div class="alliance-toggle">
+            <button id="btn-red" class="alliance-btn active-red" type="button">ROJA</button>
+            <button id="btn-blue" class="alliance-btn" type="button">AZUL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span id="progress-text">0 / 0 VERIFICADOS (0%)</span>
+          <span id="status-pill" class="status-pill">PENDIENTE DE REVISIÓN</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTROLS -->
+    <div class="controls-bar">
+      <div class="filter-group">
+        <button id="filter-all" class="btn active-filter" type="button">Todas las tareas</button>
+        <button id="filter-pending" class="btn" type="button">Solo pendientes</button>
+      </div>
+
+      <button id="btn-reset-checks" class="btn btn-primary" type="button">
+        ↺ Reiniciar para nuevo match
+      </button>
+    </div>
+
+    <!-- CHECKLIST GRID -->
+    <main id="categories-grid" class="categories-grid"></main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN PRINCIPAL (EDITA AQUÍ DIRECTAMENTE EN EL CÓDIGO)
+    // =========================================================================
+
+    // Cambia aquí el número fijo de tu equipo (no se podrá editar en pantalla)
+    const TEAM_NUMBER = "13459A";
+
+    // Edita, agrega o elimina tus categorías y puntos de chequeo aquí:
+    const CHECKLIST_DATA = [
+      {
+        id: "cat-energia",
+        code: "PWR",
+        title: "Batería y Energía",
+        items: [
+          {
+            id: "pwr-1",
+            title: "Batería V5 al 100% instalada y asegurada",
+            note: "Verificar que el seguro haga clic y no tenga juego mecánico."
+          },
+          {
+            id: "pwr-2",
+            title: "Cable de batería asegurado",
+            note: "Revisar clip de retención en puerto de batería"
+          },
+          {
+            id: "pwr-3",
+            title: "Control V5 cargado (> 75%)",
+            note: "Confirmar enlace inalámbrico VEXnet activo"
+          }
+        ]
+      },
+      {
+        id: "cat-mecanica",
+        code: "MEC",
+        title: "Hardware y Mecánica",
+        items: [
+          {
+            id: "mec-1",
+            title: "Aire cargado",
+            note: "Verificar la cantidad"
+          },
+          {
+            id: "mec-2",
+            title: "Pistones asegurados",
+            note: "Que funke"
+          }
+        ]
+      },
+      {
+        id: "cat-ingeneria",
+        code: "ING",
+        title: "Ingeneria",
+        items: [
+          {
+            id: "ing-1",
+            title: "Revisar cascada",
+            note: "Que no se trabe y que esté aceitado"
+          },
+          {
+            id: "ing-2",
+            title: "Revisar ruedas y base",
+            note: "Que no se trabe nada"
+          },
+          {
+            id: "ing-3",
+            title: "Chequeo de la antena",
+            note: "Revisar si se prenden las luces"
+          },
+          {
+            id: "ing-4",
+            title: "Chequear puertos",
+            note: "Si hay alguno que falle"
+          },
+          {
+            id: "ing-5",
+            title: "Chequear cables de conexion",
+            note: "Si alguno falsea"
+          }
+        ]
+      },
+      {
+        id: "cat-sobrecalentamiento",
+        code: "SC",
+        title: "Sobre-calentamiento",
+        items: [
+          {
+            id: "sc-1",
+            title: "Revisar la temperatura de los motores",
+            note: "Tanto de la base como de la cascada "
+          }
+        ]
+      },
+      {
+        id: "cat-programas",
+        code: "PROG",
+        title: "Programas",
+        items: [
+          {
+            id: "prog-1",
+            title: "Si ingresa correctamente",
+            note: "Si se enlaza con el robot"
+          },
+          {
+            id: "reg-2",
+            title: "Chequear autonomo",
+            note: "Si se coloco bien el robot, si corre bien el programa"
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. LÓGICA DE INTERFAZ (NO REQUIERE MODIFICACIÓN)
+    // =========================================================================
+
+    const checkedIds = new Set();
+    let filterMode = "all"; // "all" | "pending"
+
+    const gridEl = document.getElementById("categories-grid");
+    const progressTextEl = document.getElementById("progress-text");
+    const progressFillEl = document.getElementById("progress-fill");
+    const statusPillEl = document.getElementById("status-pill");
+    const teamDisplayEl = document.getElementById("fixed-team-display");
+    const btnRed = document.getElementById("btn-red");
+    const btnBlue = document.getElementById("btn-blue");
+    const filterAllBtn = document.getElementById("filter-all");
+    const filterPendingBtn = document.getElementById("filter-pending");
+    const resetChecksBtn = document.getElementById("btn-reset-checks");
+
+    // Mostrar equipo fijo
+    teamDisplayEl.textContent = TEAM_NUMBER;
+
+    function updateProgress() {
+      let total = 0;
+      let done = 0;
+
+      CHECKLIST_DATA.forEach((cat) => {
+        cat.items.forEach((item) => {
+          total++;
+          if (checkedIds.has(item.id)) done++;
+        });
+      });
+
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      progressTextEl.textContent = `${done} / ${total} VERIFICADOS (${pct}%)`;
+      progressFillEl.style.width = `${pct}%`;
+
+      if (total > 0 && done === total) {
+        progressFillEl.classList.add("complete");
+        statusPillEl.classList.add("ready");
+        statusPillEl.textContent = "✓ LISTO PARA EL MATCH";
+      } else {
+        progressFillEl.classList.remove("complete");
+        statusPillEl.classList.remove("ready");
+        statusPillEl.textContent = "PENDIENTE DE REVISIÓN";
+      }
+    }
+
+    function renderChecklist() {
+      gridEl.innerHTML = "";
+
+      CHECKLIST_DATA.forEach((cat) => {
+        const catTotal = cat.items.length;
+        const catDone = cat.items.filter((i) => checkedIds.has(i.id)).length;
+        const isCatComplete = catTotal > 0 && catDone === catTotal;
+
+        const card = document.createElement("section");
+        card.className = `category-card${isCatComplete ? " cat-complete" : ""}`;
+
+        const itemsHtml = cat.items
+          .map((item) => {
+            const isChecked = checkedIds.has(item.id);
+            const isHidden = filterMode === "pending" && isChecked;
+            return `
+              <li class="check-item${isChecked ? " checked" : ""}${isHidden ? " hidden-by-filter" : ""}" data-id="${item.id}">
+                <div class="custom-checkbox">
+                  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div class="item-content">
+                  <span class="item-title">${item.title}</span>
+                  ${item.note ? `<span class="item-note">${item.note}</span>` : ""}
+                </div>
+              </li>
+            `;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="cat-header">
+            <div class="cat-title-wrap">
+              <span class="cat-tag">${cat.code}</span>
+              <h2 class="cat-title">${cat.title}</h2>
+            </div>
+            <span class="cat-counter">${catDone}/${catTotal}</span>
+          </div>
+          <ul class="items-list">
+            ${itemsHtml}
+          </ul>
+        `;
+
+        gridEl.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    // Marcar / desmarcar tareas
+    gridEl.addEventListener("click", (e) => {
+      const itemEl = e.target.closest(".check-item");
+      if (!itemEl) return;
+      const id = itemEl.dataset.id;
+      if (checkedIds.has(id)) {
+        checkedIds.delete(id);
+      } else {
+        checkedIds.add(id);
+      }
+      renderChecklist();
+    });
+
+    // Cambio de color de alianza
+    btnRed.addEventListener("click", () => {
+      document.body.classList.remove("alliance-blue");
+      btnRed.classList.add("active-red");
+      btnBlue.classList.remove("active-blue");
+    });
+
+    btnBlue.addEventListener("click", () => {
+      document.body.classList.add("alliance-blue");
+      btnBlue.classList.add("active-blue");
+      btnRed.classList.remove("active-red");
+    });
+
+    // Filtros
+    filterAllBtn.addEventListener("click", () => {
+      filterMode = "all";
+      filterAllBtn.classList.add("active-filter");
+      filterPendingBtn.classList.remove("active-filter");
+      renderChecklist();
+    });
+
+    filterPendingBtn.addEventListener("click", () => {
+      filterMode = "pending";
+      filterPendingBtn.classList.add("active-filter");
+      filterAllBtn.classList.remove("active-filter");
+      renderChecklist();
+    });
+
+    // Reiniciar marcas entre partidos
+    resetChecksBtn.addEventListener("click", () => {
+      checkedIds.clear();
+      renderChecklist();
+    });
+
+    // Inicializar
+    renderChecklist();
+  </script>
+</body>
+</html>
