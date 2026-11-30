@@ -445,6 +445,21 @@
       line-height: 1.35;
     }
 
+    /* Estado de sincronización con Google Sheets */
+    .sync-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      background: var(--bg-panel);
+    }
+    .sync-badge.ok { color: #34d399; border-color: rgba(16,185,129,0.45); }
+    .sync-badge.pending { color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+    .sync-badge.off { color: var(--text-muted); }
+
     @media (max-width: 600px) {
       .categories-grid {
         grid-template-columns: 1fr;
@@ -505,6 +520,8 @@
         <button id="filter-pending" class="btn" type="button">Solo pendientes</button>
       </div>
 
+      <span id="sync-badge" class="sync-badge off">☁ SHEETS: SIN CONFIGURAR</span>
+
       <button id="btn-reset-checks" class="btn btn-primary" type="button">
         ↺ Reiniciar para nuevo match
       </button>
@@ -521,6 +538,10 @@
 
     // Cambia aquí el número fijo de tu equipo (no se podrá editar en pantalla)
     const TEAM_NUMBER = "13459A";
+
+    // Pega aquí la URL de tu Web App de Google Apps Script (termina en /exec).
+    // Si la dejas vacía, la página funciona igual pero no registra nada.
+    const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwVkqHVK2c3saiEfGb17yrrrcO3SGlkYGuxviWm_XyH81A3jNXRf_9wEEPy_YJj1Uu83g/exec";
 
     // Edita, agrega o elimina tus categorías y puntos de chequeo aquí:
     const CHECKLIST_DATA = [
@@ -644,8 +665,106 @@
     const filterPendingBtn = document.getElementById("filter-pending");
     const resetChecksBtn = document.getElementById("btn-reset-checks");
 
+    const matchInputEl = document.getElementById("match-number");
+    const syncBadgeEl = document.getElementById("sync-badge");
+
     // Mostrar equipo fijo
     teamDisplayEl.textContent = TEAM_NUMBER;
+
+    // =====================================================================
+    // REGISTRO EN GOOGLE SHEETS
+    // Cada marca/desmarca genera una fila. Si no hay internet, se guarda en
+    // una cola local y se reenvía automáticamente al recuperar conexión.
+    // =====================================================================
+    const QUEUE_KEY = "vex-checklist-queue";
+
+    function loadQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY)) || []; }
+      catch (e) { return []; }
+    }
+
+    function saveQueue(q) {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+    }
+
+    let queue = loadQueue();
+    let flushing = false;
+
+    function updateSyncBadge(state) {
+      if (!SHEETS_URL) {
+        syncBadgeEl.className = "sync-badge off";
+        syncBadgeEl.textContent = "☁ SHEETS: SIN CONFIGURAR";
+        return;
+      }
+      if (state === "error" || queue.length > 0) {
+        syncBadgeEl.className = "sync-badge pending";
+        syncBadgeEl.textContent = `☁ ${queue.length} PENDIENTE(S) DE ENVIAR`;
+      } else {
+        syncBadgeEl.className = "sync-badge ok";
+        syncBadgeEl.textContent = "☁ SHEETS: SINCRONIZADO";
+      }
+    }
+
+    function pad(n, len = 2) { return String(n).padStart(len, "0"); }
+
+    function buildEvent(item, isChecked) {
+      const now = new Date();
+      const isBlue = document.body.classList.contains("alliance-blue");
+      return {
+        fecha: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`,
+        hora: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}.${pad(now.getMilliseconds(), 3)}`,
+        equipo: TEAM_NUMBER,
+        match: matchInputEl.value.trim() || "—",
+        alianza: isBlue ? "AZUL" : "ROJA",
+        tarea: item.title.trim(),
+        estado: isChecked ? "Verificado" : "Desmarcado"
+      };
+    }
+
+    async function flushQueue() {
+      if (!SHEETS_URL || flushing || queue.length === 0) {
+        updateSyncBadge();
+        return;
+      }
+      flushing = true;
+      const batch = queue.slice();
+      try {
+        // text/plain + no-cors evita problemas de CORS con Apps Script
+        await fetch(SHEETS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(batch)
+        });
+        queue = queue.slice(batch.length);
+        saveQueue(queue);
+        updateSyncBadge();
+      } catch (err) {
+        updateSyncBadge("error");
+      } finally {
+        flushing = false;
+      }
+      // Si se agregaron eventos mientras se enviaba, mandarlos también
+      if (queue.length > 0 && navigator.onLine) flushQueue();
+    }
+
+    function logEvent(item, isChecked) {
+      queue.push(buildEvent(item, isChecked));
+      saveQueue(queue);
+      updateSyncBadge();
+      flushQueue();
+    }
+
+    window.addEventListener("online", flushQueue);
+    setInterval(flushQueue, 30000); // reintento cada 30 s si hay pendientes
+
+    function findItem(id) {
+      for (const cat of CHECKLIST_DATA) {
+        const found = cat.items.find((i) => i.id === id);
+        if (found) return found;
+      }
+      return null;
+    }
 
     function updateProgress() {
       let total = 0;
@@ -726,11 +845,16 @@
       const itemEl = e.target.closest(".check-item");
       if (!itemEl) return;
       const id = itemEl.dataset.id;
+      let nowChecked;
       if (checkedIds.has(id)) {
         checkedIds.delete(id);
+        nowChecked = false;
       } else {
         checkedIds.add(id);
+        nowChecked = true;
       }
+      const item = findItem(id);
+      if (item) logEvent(item, nowChecked);
       renderChecklist();
     });
 
@@ -770,6 +894,8 @@
 
     // Inicializar
     renderChecklist();
+    updateSyncBadge();
+    flushQueue();
   </script>
 </body>
 </html>
