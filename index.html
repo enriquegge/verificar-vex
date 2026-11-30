@@ -149,6 +149,8 @@
       outline: none;
     }
 
+    .meta-input.wide { width: 130px; }
+
     .alliance-toggle {
       display: flex;
       background: var(--bg-body);
@@ -495,6 +497,11 @@
             <input id="match-number" class="meta-input" type="text" placeholder="Q-12" />
           </div>
 
+          <div class="meta-field">
+            <span class="meta-label">RESPONSABLE</span>
+            <input id="responsible-name" class="meta-input wide" type="text" placeholder="Tu nombre" autocomplete="off" />
+          </div>
+
           <div class="alliance-toggle">
             <button id="btn-red" class="alliance-btn active-red" type="button">ROJA</button>
             <button id="btn-blue" class="alliance-btn" type="button">AZUL</button>
@@ -667,6 +674,13 @@
 
     const matchInputEl = document.getElementById("match-number");
     const syncBadgeEl = document.getElementById("sync-badge");
+    const responsibleEl = document.getElementById("responsible-name");
+
+    // Recordar el nombre del responsable entre recargas
+    try { responsibleEl.value = localStorage.getItem("vex-checklist-responsible") || ""; } catch (e) {}
+    responsibleEl.addEventListener("input", () => {
+      try { localStorage.setItem("vex-checklist-responsible", responsibleEl.value); } catch (e) {}
+    });
 
     // Mostrar equipo fijo
     teamDisplayEl.textContent = TEAM_NUMBER;
@@ -690,6 +704,8 @@
     let queue = loadQueue();
     let flushing = false;
 
+    let lastError = "";
+
     function updateSyncBadge(state) {
       if (!SHEETS_URL) {
         syncBadgeEl.className = "sync-badge off";
@@ -698,8 +714,10 @@
       }
       if (state === "error" || queue.length > 0) {
         syncBadgeEl.className = "sync-badge pending";
-        syncBadgeEl.textContent = `☁ ${queue.length} PENDIENTE(S) DE ENVIAR`;
+        syncBadgeEl.textContent = `☁ ${queue.length} PENDIENTE(S)` + (lastError ? ` — ${lastError}` : "");
+        syncBadgeEl.title = lastError;
       } else {
+        lastError = "";
         syncBadgeEl.className = "sync-badge ok";
         syncBadgeEl.textContent = "☁ SHEETS: SINCRONIZADO";
       }
@@ -717,7 +735,8 @@
         match: matchInputEl.value.trim() || "—",
         alianza: isBlue ? "AZUL" : "ROJA",
         tarea: item.title.trim(),
-        estado: isChecked ? "Verificado" : "Desmarcado"
+        estado: isChecked ? "Verificado" : "Desmarcado",
+        responsable: responsibleEl.value.trim() || "—"
       };
     }
 
@@ -729,23 +748,32 @@
       flushing = true;
       const batch = queue.slice();
       try {
-        // text/plain + no-cors evita problemas de CORS con Apps Script
-        await fetch(SHEETS_URL, {
+        // text/plain evita el preflight de CORS con Apps Script
+        const res = await fetch(SHEETS_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(batch)
         });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); }
+        catch (e) { throw new Error("Google no devolvió JSON: revisa que el acceso sea 'Cualquier persona'"); }
+        if (!json.ok) throw new Error("Script: " + json.error);
+        lastError = "";
         queue = queue.slice(batch.length);
         saveQueue(queue);
         updateSyncBadge();
       } catch (err) {
+        console.error("[Sheets] Error al enviar:", err);
+        lastError = err.message === "Failed to fetch"
+          ? "no se pudo conectar (URL/permisos/internet)"
+          : err.message;
         updateSyncBadge("error");
       } finally {
         flushing = false;
       }
       // Si se agregaron eventos mientras se enviaba, mandarlos también
-      if (queue.length > 0 && navigator.onLine) flushQueue();
+      if (queue.length > 0 && !lastError) flushQueue();
     }
 
     function logEvent(item, isChecked) {
